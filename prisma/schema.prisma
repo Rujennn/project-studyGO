@@ -6,17 +6,69 @@ capabilities {
 }
 
 model User {
-  id           Int      @id @default(autoincrement())
-  passwordHash String?
-  name         String
-  email        String   @unique
-  createdAt    DateTime @default(now())
+  id                Int      @id @default(autoincrement())
+  passwordHash      String?
+  name              String
+  email             String   @unique
+  createdAt         DateTime @default(now())
+  pet               Pet?
+  tasks             Task[]
+  schedules         Schedule[]
+  studySessions     StudySession[]
 }
 
 model Pet {
   id                Int      @id @default(autoincrement())
+  userId            Int      @unique
+  User              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   name              String    
   level             Int      @default(1)
   xp                Int      @default(0)
   equippedAccessory String?
+}
+
+model Task {
+  id                Int      @id @default(autoincrement())
+  userId            Int      
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade )
+  tittle            String
+  description       String?
+  subject           String?
+  dueDate           DateTime
+  priority          String   @default("MEDIUM") // "LOW" | "MEDIUM" | "HIGH"
+  status            String   @default("TODO")   // "TODO" | "IN_PROGRES" | "DONE"
+  isReminded        Boolean  @default(false)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @onCreate(now()) @onUpdate(now())
+
+  @@index([userId])
+}
+
+model Schedule {
+  id                Int      @id @default(autoincrement())
+  userId            Int
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tittle            String
+  dayOfWeek         Int      // 1 = Senin ... 7 = Minggu
+  startTime         String   // Format "HH:mm"
+  endTime           String   // Format  "HH:mm"
+  location          String?
+  colorCode         String?  @default("#3B83F6")
+  createdAt         DateTime @onCreate(now()) @onUpdate(now())
+  updatedAt         DateTime @onCreate(now()) @onUpdate(now())
+
+  @@index([userId])
+}
+
+model StudySession {
+  id                Int      @id @default(autoincrement())
+  userId            Int
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject           String?
+  durationMinute    Int
+  xpEarned          Int      @default(0)
+  notes             String?
+  completedAt       DateTime @default(now())
+
+  @@index([userId])
 }
