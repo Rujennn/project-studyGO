@@ -6,8 +6,17 @@ capabilities {
 }
 
 model User {
-  id        Int      @id @default(autoincrement())
-  name      String
-  email     String   @unique
-  createdAt DateTime @default(now())
+  id           Int      @id @default(autoincrement())
+  passwordHash String?
+  name         String
+  email        String   @unique
+  createdAt    DateTime @default(now())
+}
+
+model Pet {
+  id                Int      @id @default(autoincrement())
+  name              String    
+  level             Int      @default(1)
+  xp                Int      @default(0)
+  equippedAccessory String?
 }
